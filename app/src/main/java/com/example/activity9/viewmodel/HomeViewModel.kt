@@ -31,10 +31,13 @@ class HomeViewModel(private val repositoryDataSiswa: RepositoryDataSiswa) : View
             listSiswa = try {
                 StatusUiSiswa.Success(repositoryDataSiswa.getDataSiswa())
             } catch (e: IOException) {
+                println("ERROR LOAD SISWA (IO): ${e.stackTraceToString()}")
                 StatusUiSiswa.Error
             } catch (e: HttpException) {
+                println("ERROR LOAD SISWA (HTTP ${e.code()}): ${e.message()}")
                 StatusUiSiswa.Error
             } catch (e: Exception) {
+                println("ERROR LOAD SISWA: ${e.stackTraceToString()}")
                 StatusUiSiswa.Error
             }
         }
