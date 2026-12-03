@@ -15,7 +15,7 @@ interface ContainerApp {
 }
 
 class DefaultContainerApp : ContainerApp {
-    private val baseurl = "http://10.69.14.19/tiumy/"
+    private val baseurl = "http://10.69.2.246/tiumy/"
 
     private val logging = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
@@ -49,10 +49,3 @@ class DefaultContainerApp : ContainerApp {
     }
 }
 
-class AplikasiDataSiswa : Application() {
-    lateinit var container: ContainerApp
-    override fun onCreate() {
-        super.onCreate()
-        this.container = DefaultContainerApp()
-    }
-}
