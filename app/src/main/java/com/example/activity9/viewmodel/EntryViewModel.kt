@@ -1,5 +1,6 @@
 package com.example.activity9.viewmodel
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,7 +26,6 @@ class EntryViewModel(
 
     fun updateUiState(detailSiswa: DetailSiswa) {
         val valid = validasiInput(detailSiswa)
-        println("Cek validasi: $valid | nama='${detailSiswa.nama}' alamat='${detailSiswa.alamat}' telpon='${detailSiswa.telfon}'")
         uiStateSiswa = UIStateSiswa(
             detailSiswa = detailSiswa,
             isEntryValid = valid
@@ -33,22 +33,24 @@ class EntryViewModel(
     }
 
     fun addSiswa(onSuccess: () -> Unit = {}) {
-        if (validasiInput()) {
-            viewModelScope.launch {
-                try {
-                    val sip: Response<Void> = repositoryDataSiswa.postDataSiswa(
-                        uiStateSiswa.detailSiswa.toDataSiswa()
-                    )
-                    if (sip.isSuccessful) {
-                        println("Sukses tambah Data : ${sip.code()} ${sip.message()}")
-                        onSuccess()
-                    } else {
-                        val errorText = sip.errorBody()?.string()
-                        println("Gagal tambah data : ${sip.code()} - $errorText")
-                    }
-                } catch (e: Exception) {
-                    println("Error jaringan saat tambah data : ${e.localizedMessage}")
+        val isValid = validasiInput()
+        Log.d("DEBUG_SISWA", "addSiswa dipanggil | valid=$isValid | data=${uiStateSiswa.detailSiswa}")
+        if (!isValid) return
+
+        viewModelScope.launch {
+            try {
+                val payload = uiStateSiswa.detailSiswa.toDataSiswa()
+                Log.d("DEBUG_SISWA", "Kirim POST data: $payload")
+                val sip: Response<Void> = repositoryDataSiswa.postDataSiswa(payload)
+                if (sip.isSuccessful) {
+                    Log.d("DEBUG_SISWA", "Sukses tambah data: ${sip.code()} ${sip.message()}")
+                    onSuccess()
+                } else {
+                    val errorText = sip.errorBody()?.string()
+                    Log.e("DEBUG_SISWA", "Gagal tambah data: ${sip.code()} - $errorText")
                 }
+            } catch (e: Exception) {
+                Log.e("DEBUG_SISWA", "Error jaringan saat tambah data", e)
             }
         }
     }
