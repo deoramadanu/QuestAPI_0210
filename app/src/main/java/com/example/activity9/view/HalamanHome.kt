@@ -51,6 +51,7 @@ import com.example.activity9.viewmodel.StatusUiSiswa
 @Composable
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
+    navigateToItemUpdate: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
@@ -92,6 +93,7 @@ fun HomeScreen(
     ) { innerPadding ->
         HomeBody(
             statusUiSiswa = viewModel.listSiswa,
+            onSiswaClick = navigateToItemUpdate,
             onRetry = viewModel::loadSiswa,
             modifier = Modifier
                 .padding(innerPadding)
@@ -103,6 +105,7 @@ fun HomeScreen(
 @Composable
 fun HomeBody(
     statusUiSiswa: StatusUiSiswa,
+    onSiswaClick: (Int) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -114,6 +117,7 @@ fun HomeBody(
             is StatusUiSiswa.Loading -> LoadingScreen(modifier = Modifier.fillMaxSize())
             is StatusUiSiswa.Success -> DaftarSiswa(
                 itemSiswa = statusUiSiswa.siswa,
+                onSiswaClick = { onSiswaClick(it.id) },
                 modifier = Modifier.fillMaxWidth()
             )
             is StatusUiSiswa.Error -> ErrorScreen(
@@ -150,6 +154,7 @@ fun ErrorScreen(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun DaftarSiswa(
     itemSiswa: List<DataSiswa>,
+    onSiswaClick: (DataSiswa) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -159,20 +164,20 @@ fun DaftarSiswa(
     ) {
         items(
             items = itemSiswa,
-            key = { "${it.id}_${it.nama}_${it.telfon}" }
+            key = { it.id }
         ) { person ->
-            DataSiswaItem(
+            ItemSiswa(
                 siswa = person,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { }
+                    .clickable { onSiswaClick(person) }
             )
         }
     }
 }
 
 @Composable
-fun DataSiswaItem(
+fun ItemSiswa(
     siswa: DataSiswa,
     modifier: Modifier = Modifier
 ) {
