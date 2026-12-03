@@ -1,5 +1,6 @@
 package com.example.activity9.view
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,7 @@ fun EntrySiswaScreen(
     modifier: Modifier = Modifier,
     viewModel: EntryViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    Log.d("DEBUG_SISWA", "Masuk EntrySiswaScreen")
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -53,10 +55,8 @@ fun EntrySiswaScreen(
             uiStateSiswa = viewModel.uiStateSiswa,
             onSiswaValueChange = viewModel::updateUiState,
             onSaveClick = {
-                println("KLIK SUBMIT")
-                viewModel.addSiswa(
-                    onSuccess = { navigateBack() }
-                )
+                Log.d("DEBUG_SISWA", "onSaveClick dijalankan")
+                viewModel.addSiswa(onSuccess = navigateBack)
             },
             modifier = Modifier
                 .padding(innerPadding)
@@ -83,7 +83,10 @@ fun EntrySiswaBody(
             modifier = Modifier.fillMaxWidth()
         )
         Button(
-            onClick = onSaveClick,
+            onClick = {
+                Log.d("DEBUG_SISWA", "Button Submit diklik | valid=${uiStateSiswa.isEntryValid}")
+                onSaveClick()
+            },
             enabled = uiStateSiswa.isEntryValid,
             shape = MaterialTheme.shapes.small,
             modifier = Modifier.fillMaxWidth()
